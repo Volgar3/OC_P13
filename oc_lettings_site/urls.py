@@ -1,3 +1,5 @@
+"""Root URL configuration: home page, lettings and profiles apps, and admin."""
+
 from django.contrib import admin
 from django.urls import include, path
 
