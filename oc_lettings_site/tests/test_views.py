@@ -1,14 +1,23 @@
-"""Tests of the oc_lettings_site package: custom error pages."""
+"""Tests of the home page and of the custom error pages."""
 
 import pytest
 from django.test import RequestFactory
+from django.urls import reverse
 from django.views.defaults import server_error
-from pytest_django.asserts import assertTemplateUsed
+from pytest_django.asserts import assertContains, assertTemplateUsed
 
 
-def test_dummy():
-    """Placeholder test kept from the original project."""
-    assert 1
+def test_index_view(client):
+    """
+    Check that the home page is displayed with its template.
+
+    Parameters:
+        client (Client): Django test client provided by pytest-django.
+    """
+    response = client.get(reverse('index'))
+    assert response.status_code == 200
+    assertTemplateUsed(response, 'index.html')
+    assertContains(response, 'Welcome to Holiday Homes')
 
 
 @pytest.mark.django_db
