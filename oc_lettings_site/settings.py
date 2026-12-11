@@ -1,21 +1,31 @@
+import logging
 import os
+import sys
 
 from pathlib import Path
+
+import sentry_sdk
+from dotenv import load_dotenv
+from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load the variables of the .env file (never committed) into the environment.
+# Variables already set in the environment take precedence.
+load_dotenv(BASE_DIR / '.env')
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'fp$9^593hsriajg$_%=5trot9g!1qa@ew(o-1#@=&4%=hp46(s'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()
+]
 
 
 # Application definition
@@ -114,3 +124,55 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static",]
+
+
+# Logging
+# https://docs.djangoproject.com/en/stable/topics/logging/
+
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{asctime} [{levelname}] {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': LOG_LEVEL,
+    },
+}
+
+
+# Sentry
+# https://docs.sentry.io/platforms/python/guides/django/
+
+SENTRY_DSN = os.getenv('SENTRY_DSN')
+
+# Sentry stays off when no DSN is set, and while the test suite runs.
+if SENTRY_DSN and 'pytest' not in sys.modules:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment='development' if DEBUG else 'production',
+        integrations=[
+            DjangoIntegration(),
+            # INFO and above: sent as Sentry logs and kept as breadcrumbs.
+            # ERROR and above: also sent as Sentry events (issues).
+            LoggingIntegration(
+                level=logging.INFO,
+                breadcrumb_level=logging.INFO,
+                event_level=logging.ERROR,
+            ),
+        ],
+        # Do not send the identity of the site's users (id, username, email, IP address).
+        data_collection={'user_info': False},
+    )
