@@ -1,0 +1,18 @@
+# Secrets: environment variables are given when the container starts, never baked in
+.env
+
+# Local environments and generated files
+venv/
+.venv/
+**/__pycache__
+*.pyc
+staticfiles/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Git and editor files
+.git/
+.gitignore
+.vscode/
+.DS_Store

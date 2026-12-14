@@ -1,0 +1,37 @@
+name: CI/CD
+
+# Déclenchement : à chaque push (toutes branches) et à chaque pull request
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Lint et tests
+    runs-on: ubuntu-latest
+
+    # Pas de .env sur la machine GitHub : on fournit les variables ici.
+    # La SECRET_KEY est factice, elle ne sert qu'aux tests (jamais en production).
+    env:
+      SECRET_KEY: ci-only-not-secret
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip            # garde les paquets en cache entre deux runs
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Linting (flake8)
+        run: flake8
+
+      - name: Tests et couverture (échoue sous 80 %)
+        run: pytest --cov
