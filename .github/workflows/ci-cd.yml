@@ -35,3 +35,30 @@ jobs:
 
       - name: Tests et couverture (échoue sous 80 %)
         run: pytest --cov
+  docker:
+    name: Build et push de l'image Docker
+    # Ne démarre que si le job "test" a réussi
+    needs: test
+    # Uniquement pour un push sur main : une PR ou une autre branche ne publie pas d'image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Connexion à Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build et push de l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # latest = dernière version ; le hash du commit permet de savoir quel code tourne
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/oc-lettings:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/oc-lettings:${{ github.sha }}
