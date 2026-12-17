@@ -62,3 +62,16 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/oc-lettings:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/oc-lettings:${{ github.sha }}
+
+  deploy:
+    name: Déploiement sur Render
+    # Ne démarre que si l'image a bien été poussée sur Docker Hub
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Déclencher le déploiement Render
+        # Le Deploy Hook demande à Render de récupérer la dernière image (latest) et de la relancer.
+        # --fail : le job échoue si Render répond par une erreur (4xx/5xx).
+        run: curl --fail --silent --show-error -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
