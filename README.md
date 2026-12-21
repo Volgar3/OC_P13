@@ -2,6 +2,8 @@
 
 Site web d'Orange County Lettings, en ligne sur https://oc-lettings-ugf6.onrender.com
 
+Documentation complète : https://lettings-app.readthedocs.io/fr/latest/
+
 ## Développement local
 
 ### Prérequis
