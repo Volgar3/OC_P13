@@ -113,7 +113,8 @@ Vérifier que Sentry reçoit bien les événements :
 #### Panel d'administration
 
 - Aller sur `http://localhost:8000/admin`
-- Connectez-vous avec l'utilisateur `admin`, mot de passe `Abc1234!`
+- Créer un compte administrateur : `python manage.py createsuperuser`
+- Se connecter avec ce compte
 
 ### Windows
 

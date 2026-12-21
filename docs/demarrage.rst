@@ -11,7 +11,13 @@ Lancer le site
    python manage.py runserver
 
 * Site : http://127.0.0.1:8000
-* Administration : http://127.0.0.1:8000/admin (utilisateur ``admin``, mot de passe ``Abc1234!``)
+* Administration : http://127.0.0.1:8000/admin
+
+Pour accéder à l'administration, créer d'abord un compte administrateur :
+
+.. code-block:: bash
+
+   python manage.py createsuperuser
 
 La base SQLite ``oc-lettings-site.sqlite3`` est fournie avec des données d'exemple : aucune migration n'est nécessaire.
 
